@@ -35,6 +35,13 @@ from sglang_omni.quantization import (
 from sglang_omni.utils.misc import model_config_has_moe
 from sglang_omni.vendor.sglang.server_args import override_server_args
 
+if current_platform.is_cuda():
+    from sglang_omni.vendor.sglang.custom_all_reduce import (
+        copy_inputs_of_expandable_segments,
+    )
+else:
+    pass
+
 if TYPE_CHECKING:
     from sglang.srt.configs.model_config import ModelConfig
     from sglang.srt.model_executor.forward_batch_info import ForwardBatch
@@ -139,6 +146,10 @@ class ModelWorker:
         )
         if self.nccl_port is None:
             self.nccl_port = resolve_nccl_port()
+        else:
+            pass
+        if current_platform.is_cuda():
+            copy_inputs_of_expandable_segments()
         else:
             pass
         bootstrap.init_parallel_runtime(
